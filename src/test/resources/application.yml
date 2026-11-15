@@ -1,0 +1,30 @@
+
+spring:
+  application:
+    name: doctor-queue-tracker-test
+
+  datasource:
+    url: jdbc:h2:mem:doctor_queue_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  h2:
+    console:
+      enabled: false
+
+server:
+  port: 0
+
+jwt:
+  secret: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  expiration: 86400000
