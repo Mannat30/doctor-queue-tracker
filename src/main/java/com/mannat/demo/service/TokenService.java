@@ -58,7 +58,8 @@ public class TokenService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only patients can book tokens");
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDateTime bookingTime = LocalDateTime.now();
+        LocalDate today = bookingTime.toLocalDate();
         LocalDate bookingDate = request.getBookingDate();
 
         if (bookingDate == null || bookingDate.isBefore(today) || bookingDate.isAfter(today.plusDays(7))) {
@@ -110,9 +111,9 @@ public class TokenService {
                 .max(Integer::compareTo)
                 .orElse(0) + 1;
 
-        LocalDateTime expectedArrivalTime = bookingDate.atTime(
-                schedule != null ? schedule.getOpeningTime() : LocalTime.now()
-        ).plusMinutes(request.getTravelTimeMinutes());
+        LocalDateTime expectedArrivalTime = bookingDate.equals(today)
+                ? bookingTime.plusMinutes(request.getTravelTimeMinutes())
+                : null;
 
         Token token = new Token();
         token.setTokenNumber(nextTokenNumber);
