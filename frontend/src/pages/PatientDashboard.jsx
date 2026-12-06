@@ -634,6 +634,23 @@ export default function PatientDashboard() {
 
                             </div>
 
+                            <div className="booking-date-selector">
+                                <label htmlFor="bookingDate">Appointment date</label>
+                                <input
+                                    id="bookingDate"
+                                    type="date"
+                                    min={todayDate}
+                                    max={getMaxBookingDate()}
+                                    value={selectedBookingDate}
+                                    onChange={(event) => {
+                                        setSelectedBookingDate(event.target.value);
+                                        setError("");
+                                        setNotice("");
+                                    }}
+                                />
+                                <small>You can book up to 7 days in advance.</small>
+                            </div>
+
                             {!token ? (
                                 <div className="booking-box">
 
@@ -651,23 +668,6 @@ export default function PatientDashboard() {
                                     <div className="selected-clinic-name">
                                         <MapPin size={17} />
                                         {selectedClinic.name}
-                                    </div>
-
-                                    <div className="booking-date-selector">
-                                        <label htmlFor="bookingDate">Appointment date</label>
-                                        <input
-                                            id="bookingDate"
-                                            type="date"
-                                            min={todayDate}
-                                            max={getMaxBookingDate()}
-                                            value={selectedBookingDate}
-                                            onChange={(event) => {
-                                                setSelectedBookingDate(event.target.value);
-                                                setError("");
-                                                setNotice("");
-                                            }}
-                                        />
-                                        <small>You can book up to 7 days in advance.</small>
                                     </div>
 
                                     {/* Travel time selector */}
