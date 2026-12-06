@@ -49,6 +49,14 @@ export default function PatientDashboard() {
     const [scheduleError, setScheduleError] = useState("");
 
     const todayDate = getTodayDate();
+    const [selectedBookingDate, setSelectedBookingDate] = useState(todayDate);
+
+    const getMaxBookingDate = () => {
+        const date = new Date();
+        date.setDate(date.getDate() + 7);
+        const offset = date.getTimezoneOffset();
+        return new Date(date.getTime() - offset * 60000).toISOString().split("T")[0];
+    };
 
     const formatTime = (time) =>
         time ? String(time).substring(0, 5) : "Not set";
@@ -106,7 +114,7 @@ export default function PatientDashboard() {
             try {
                 const response = await api.get(
                     `/schedules/clinics/${selectedClinic.id}`,
-                    { params: { date: todayDate } }
+                    { params: { date: selectedBookingDate } }
                 );
 
                 if (active) {
@@ -138,7 +146,7 @@ export default function PatientDashboard() {
         return () => {
             active = false;
         };
-    }, [selectedClinic, todayDate]);
+    }, [selectedClinic, selectedBookingDate]);
 
     // Load patient's token status
     const fetchTokenStatus = useCallback(
@@ -151,7 +159,8 @@ export default function PatientDashboard() {
 
             try {
                 const response = await api.get(
-                    `/tokens/clinics/${clinicId}/my-status`
+                    `/tokens/clinics/${clinicId}/my-status`,
+                    { params: { date: selectedBookingDate } }
                 );
 
                 setToken(response.data);
@@ -208,7 +217,7 @@ export default function PatientDashboard() {
         }
 
         if (schedule && !schedule.available) {
-            setError("This clinic is unavailable today.");
+            setError("This clinic is unavailable on the selected date.");
             return;
         }
 
@@ -220,6 +229,7 @@ export default function PatientDashboard() {
             const response = await api.post(
                 `/tokens/clinics/${selectedClinic.id}/book`,
                 {
+                    bookingDate: selectedBookingDate,
                     travelTimeMinutes: travelTime
                 }
             );
@@ -635,12 +645,29 @@ export default function PatientDashboard() {
 
                                     <p>
                                         You have not booked a token for this
-                                        clinic today. Book now to join the queue.
+                                        date. Select a date and book your place in the queue.
                                     </p>
 
                                     <div className="selected-clinic-name">
                                         <MapPin size={17} />
                                         {selectedClinic.name}
+                                    </div>
+
+                                    <div className="booking-date-selector">
+                                        <label htmlFor="bookingDate">Appointment date</label>
+                                        <input
+                                            id="bookingDate"
+                                            type="date"
+                                            min={todayDate}
+                                            max={getMaxBookingDate()}
+                                            value={selectedBookingDate}
+                                            onChange={(event) => {
+                                                setSelectedBookingDate(event.target.value);
+                                                setError("");
+                                                setNotice("");
+                                            }}
+                                        />
+                                        <small>You can book up to 7 days in advance.</small>
                                     </div>
 
                                     {/* Travel time selector */}
