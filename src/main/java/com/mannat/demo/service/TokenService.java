@@ -50,92 +50,78 @@ public class TokenService {
 
     // 1. BOOK TOKEN
     @Transactional
-    public Token bookToken(
-            Long clinicId,
-            BookTokenRequest request,
-            String email) {
-
+    public Token bookToken(Long clinicId, BookTokenRequest request, String email) {
         User patient = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Patient not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
 
         if (patient.getRole() != Role.PATIENT) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only patients can book tokens"
-            );
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only patients can book tokens");
         }
 
         LocalDateTime bookingTime = LocalDateTime.now();
         LocalDate today = bookingTime.toLocalDate();
+        LocalDate bookingDate = request.getBookingDate();
+
+        if (bookingDate == null || bookingDate.isBefore(today) || bookingDate.isAfter(today.plusDays(7))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Booking date must be between today and the next 7 days");
+        }
 
         Clinic clinic = clinicRepository.findByIdForUpdate(clinicId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Clinic not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic not found"));
 
         DailyClinicSchedule schedule = scheduleRepository
-                .findByClinic_IdAndScheduleDate(clinicId, today)
+                .findByClinic_IdAndScheduleDate(clinicId, bookingDate)
                 .orElse(null);
 
+        if (bookingDate.isAfter(today) && schedule == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Clinic schedule has not been published for the selected date");
+        }
+
         if (schedule != null) {
-
             if (!Boolean.TRUE.equals(schedule.getAvailable())) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Clinic is unavailable today"
-                );
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Clinic is unavailable on the selected date");
             }
 
-            LocalTime currentTime = bookingTime.toLocalTime();
-
-            if (!currentTime.isBefore(schedule.getClosingTime())) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Clinic booking hours are over for today"
-                );
+            if (bookingDate.equals(today)
+                    && !LocalTime.now().isBefore(schedule.getClosingTime())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Clinic booking hours are over for today");
             }
         }
 
-        // Prevent duplicate booking
         if (tokenRepository.existsByPatient_IdAndClinic_IdAndBookingDate(
-                patient.getId(), clinicId, today)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "You have already booked a token for this clinic today"
-            );
+                patient.getId(), clinicId, bookingDate)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "You have already booked a token for this clinic on the selected date");
         }
 
-        // Generate original token number
         int nextTokenNumber = tokenRepository
-                .findTopByClinic_IdAndBookingDateOrderByTokenNumberDesc(
-                        clinicId, today)
+                .findTopByClinic_IdAndBookingDateOrderByTokenNumberDesc(clinicId, bookingDate)
                 .map(token -> token.getTokenNumber() + 1)
                 .orElse(1);
 
-        // Generate queue position
         int nextQueuePosition = tokenRepository
-                .findByClinic_IdAndBookingDateOrderByQueuePositionAsc(
-                        clinicId, today)
+                .findByClinic_IdAndBookingDateOrderByQueuePositionAsc(clinicId, bookingDate)
                 .stream()
                 .map(Token::getQueuePosition)
                 .filter(position -> position != null)
                 .max(Integer::compareTo)
                 .orElse(0) + 1;
 
-        // Calculate expected arrival
-        LocalDateTime expectedArrivalTime =
-                bookingTime.plusMinutes(request.getTravelTimeMinutes());
+        LocalDateTime expectedArrivalTime = bookingDate.equals(today)
+                ? bookingTime.plusMinutes(request.getTravelTimeMinutes())
+                : null;
 
         Token token = new Token();
-
         token.setTokenNumber(nextTokenNumber);
         token.setQueuePosition(nextQueuePosition);
-        token.setBookingDate(today);
+        token.setBookingDate(bookingDate);
         token.setStatus(TokenStatus.WAITING);
         token.setPatient(patient);
         token.setClinic(clinic);
-
         token.setTravelTimeMinutes(request.getTravelTimeMinutes());
         token.setExpectedArrivalTime(expectedArrivalTime);
         token.setArrivalConfirmed(false);
@@ -147,25 +133,17 @@ public class TokenService {
     // 2. GET TODAY'S QUEUE FOR RECEPTIONIST
     @Transactional(readOnly = true)
     public List<QueueTokenResponse> getClinicQueue(
-            Long clinicId,
-            String email) {
+            Long clinicId, LocalDate bookingDate, String email) {
 
         User receptionist = getReceptionist(email);
-
         Clinic clinic = clinicRepository.findById(clinicId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Clinic not found"));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic not found"));
         checkClinicOwnership(clinic, receptionist);
 
-        List<Token> tokens =
-                tokenRepository.findByClinic_IdAndBookingDateOrderByQueuePositionAsc(
-                        clinicId,
-                        LocalDate.now()
-                );
+        List<Token> tokens = tokenRepository
+                .findByClinic_IdAndBookingDateOrderByQueuePositionAsc(clinicId, bookingDate);
 
-        return sortByQueuePosition(tokens)
-                .stream()
+        return sortByQueuePosition(tokens).stream()
                 .map(token -> new QueueTokenResponse(
                         token.getId(),
                         token.getTokenNumber(),
@@ -378,96 +356,73 @@ public class TokenService {
 
     // 7. GET PATIENT TOKEN STATUS
     @Transactional(readOnly = true)
-    public TokenResponse getPatientStatus(Long clinicId, String email) {
-
+    public TokenResponse getPatientStatus(Long clinicId, LocalDate bookingDate, String email) {
         User patient = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Patient not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
 
         if (patient.getRole() != Role.PATIENT) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only patients can view their token status"
-            );
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Only patients can view their token status");
         }
 
         Clinic clinic = clinicRepository.findById(clinicId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Clinic not found"));
-
-        LocalDateTime now = LocalDateTime.now();
-        LocalDate today = now.toLocalDate();
+                .orElseThrow(() -> new ResourceNotFoundException("Clinic not found"));
 
         Token patientToken = tokenRepository
                 .findByPatient_IdAndClinic_IdAndBookingDate(
-                        patient.getId(),
-                        clinicId,
-                        today
-                )
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "You have not booked a token today"));
+                        patient.getId(), clinicId, bookingDate)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "You have not booked a token for this date"));
 
-        // Find currently serving patient
-        List<Token> calledTokens =
-                tokenRepository.findByClinic_IdAndBookingDateAndStatusOrderByTokenNumberAsc(
-                        clinicId,
-                        today,
-                        TokenStatus.CALLED
-                );
+        // Future bookings are reservations, not an active live queue.
+        if (bookingDate.isAfter(LocalDate.now())) {
+            return new TokenResponse(
+                    patientToken.getId(),
+                    patientToken.getTokenNumber(),
+                    patientToken.getBookingDate(),
+                    patientToken.getStatus(),
+                    0,
+                    0,
+                    0
+            );
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        List<Token> calledTokens = tokenRepository
+                .findByClinic_IdAndBookingDateAndStatusOrderByTokenNumberAsc(
+                        clinicId, bookingDate, TokenStatus.CALLED);
 
         int currentlyServing = calledTokens.stream()
                 .findFirst()
                 .map(Token::getTokenNumber)
                 .orElse(0);
 
-        // Count patients ahead
         long patientsAhead = 0;
-
         if (patientToken.getStatus() == TokenStatus.WAITING
                 && patientToken.getQueuePosition() != null) {
-
-            List<Token> waitingTokens =
-                    tokenRepository
-                            .findByClinic_IdAndBookingDateAndStatusOrderByQueuePositionAsc(
-                                    clinicId,
-                                    today,
-                                    TokenStatus.WAITING
-                            );
-
+            List<Token> waitingTokens = tokenRepository
+                    .findByClinic_IdAndBookingDateAndStatusOrderByQueuePositionAsc(
+                            clinicId, bookingDate, TokenStatus.WAITING);
             patientsAhead = waitingTokens.stream()
-                    .filter(token ->
-                            token.getQueuePosition() != null
-                                    && token.getQueuePosition()
-                                    < patientToken.getQueuePosition()
-                    )
+                    .filter(token -> token.getQueuePosition() != null
+                            && token.getQueuePosition() < patientToken.getQueuePosition())
                     .count();
         }
 
-        // Read latest schedule
         DailyClinicSchedule schedule = scheduleRepository
-                .findByClinic_IdAndScheduleDate(clinicId, today)
+                .findByClinic_IdAndScheduleDate(clinicId, bookingDate)
                 .orElse(null);
-
         int avgConsultTime = schedule != null
                 ? schedule.getAvgConsultTime()
                 : clinic.getAvgConsultTime();
 
-        // Include currently serving patient
         long consultationsBeforePatient = patientsAhead;
-
-        if (patientToken.getStatus() == TokenStatus.WAITING
-                && !calledTokens.isEmpty()) {
+        if (patientToken.getStatus() == TokenStatus.WAITING && !calledTokens.isEmpty()) {
             consultationsBeforePatient++;
         }
 
-        // Calculate updated waiting estimate
         long estimatedWaitMinutes = calculateWaitMinutes(
-                now,
-                consultationsBeforePatient,
-                avgConsultTime,
-                schedule
-        );
+                now, consultationsBeforePatient, avgConsultTime, schedule);
 
         return new TokenResponse(
                 patientToken.getId(),

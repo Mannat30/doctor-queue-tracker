@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/tokens")
@@ -114,10 +115,12 @@ public class TokenController {
     @GetMapping("/clinics/{clinicId}/my-status")
     public ResponseEntity<TokenResponse> getPatientStatus(
             @PathVariable Long clinicId,
+            @RequestParam(required = false) LocalDate date,
             Authentication authentication) {
 
         TokenResponse response = tokenService.getPatientStatus(
                 clinicId,
+                date == null ? LocalDate.now() : date,
                 authentication.getName()
         );
 
@@ -128,11 +131,13 @@ public class TokenController {
     @GetMapping("/clinics/{clinicId}/queue")
     public ResponseEntity<List<QueueTokenResponse>> getClinicQueue(
             @PathVariable Long clinicId,
+            @RequestParam(required = false) LocalDate date,
             Authentication authentication) {
 
         List<QueueTokenResponse> queue =
                 tokenService.getClinicQueue(
                         clinicId,
+                        date == null ? LocalDate.now() : date,
                         authentication.getName()
                 );
 

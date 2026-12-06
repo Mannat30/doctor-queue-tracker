@@ -64,6 +64,7 @@ class TokenServiceTest {
         Clinic clinic = new Clinic();
 
         BookTokenRequest request = new BookTokenRequest();
+        request.setBookingDate(LocalDate.now());
         request.setTravelTimeMinutes(25);
 
         when(userRepository.findByEmail("patient@test.com"))
@@ -129,6 +130,7 @@ class TokenServiceTest {
         Clinic clinic = new Clinic();
 
         BookTokenRequest request = new BookTokenRequest();
+        request.setBookingDate(LocalDate.now());
         request.setTravelTimeMinutes(25);
 
         when(userRepository.findByEmail("patient@test.com"))
@@ -170,6 +172,7 @@ class TokenServiceTest {
         receptionist.setRole(Role.RECEPTIONIST);
 
         BookTokenRequest request = new BookTokenRequest();
+        request.setBookingDate(LocalDate.now());
         request.setTravelTimeMinutes(25);
 
         when(userRepository.findByEmail("reception@test.com"))
