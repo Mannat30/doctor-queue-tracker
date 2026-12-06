@@ -1138,48 +1138,38 @@ export default function ReceptionistDashboard() {
                                                 <td>
 
                                                     {token.status === "WAITING" && (
-                                                        {queueDate === getTodayDate() ? (
-                                                        <div className="queue-actions">
-
-                                                            {arrivalConfirmed ? (
-                                                                <span className="arrival-confirmed">
+                                                        queueDate === getTodayDate() ? (
+                                                            <div className="queue-actions">
+                                                                {arrivalConfirmed ? (
+                                                                    <span className="arrival-confirmed">
                                                                         <CheckCircle2 size={14} />
                                                                         Arrival confirmed
                                                                     </span>
-                                                            ) : (
+                                                                ) : (
+                                                                    <button
+                                                                        className="table-action done-action"
+                                                                        disabled={actionLoading}
+                                                                        onClick={() => performAction("confirm-arrival", token.id)}
+                                                                    >
+                                                                        <CheckCircle2 size={14} />
+                                                                        Confirm arrival
+                                                                    </button>
+                                                                )}
                                                                 <button
-                                                                    className="table-action done-action"
+                                                                    className="table-action skip-action"
                                                                     disabled={actionLoading}
-                                                                    onClick={() =>
-                                                                        performAction(
-                                                                            "confirm-arrival",
-                                                                            token.id
-                                                                        )
-                                                                    }
+                                                                    onClick={() => performAction("skip", token.id)}
                                                                 >
-                                                                    <CheckCircle2 size={14} />
-                                                                    Confirm arrival
+                                                                    <SkipForward size={14} />
+                                                                    Skip
                                                                 </button>
-                                                            )}
-
-                                                            <button
-                                                                className="table-action skip-action"
-                                                                disabled={actionLoading}
-                                                                onClick={() =>
-                                                                    performAction(
-                                                                        "skip",
-                                                                        token.id
-                                                                    )
-                                                                }
-                                                            >
-                                                                <SkipForward size={14} />
-                                                                Skip
-                                                            </button>
-
-                                                        </div>
+                                                            </div>
+                                                        ) : (
+                                                            <span className="muted-action">
+                                                                Actions available on appointment day
+                                                            </span>
+                                                        )
                                                     )}
-
-                                                    ) : <span className="muted-action">Future booking — actions available on appointment day</span>}
                                                     {queueDate === getTodayDate() && token.status === "CALLED" && (
                                                         <button
                                                             className="table-action done-action"
