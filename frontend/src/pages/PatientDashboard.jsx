@@ -644,6 +644,7 @@ export default function PatientDashboard() {
                                     value={selectedBookingDate}
                                     onChange={(event) => {
                                         setSelectedBookingDate(event.target.value);
+                                        setToken(null);
                                         setError("");
                                         setNotice("");
                                     }}
