@@ -1003,17 +1003,16 @@ export default function ReceptionistDashboard() {
 
                             </div>
 
-                            <button
-                                className="call-next-button"
-                                disabled={!canCallNext}
-                                onClick={() => performAction("call")}
-                            >
-                                <PhoneCall size={18} />
-
-                                {actionLoading
-                                    ? "Please wait..."
-                                    : "Call next patient"}
-                            </button>
+                            {queueDate === getTodayDate() && (
+                                <button
+                                    className="call-next-button"
+                                    disabled={!canCallNext}
+                                    onClick={() => performAction("call")}
+                                >
+                                    <PhoneCall size={18} />
+                                    {actionLoading ? "Please wait..." : "Call next patient"}
+                                </button>
+                            )}
 
                             {!calledToken && waitingCount === 0 && (
                                 <p className="queue-hint">
