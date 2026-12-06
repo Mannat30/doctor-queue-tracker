@@ -182,7 +182,7 @@ export default function PatientDashboard() {
                 setRefreshing(false);
             }
         },
-        []
+        [selectedBookingDate]
     );
 
     // Refresh token status every 5 seconds
