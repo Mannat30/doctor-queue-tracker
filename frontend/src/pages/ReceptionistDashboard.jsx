@@ -27,6 +27,13 @@ export default function ReceptionistDashboard() {
     const [selectedClinic, setSelectedClinic] = useState(null);
     const [queue, setQueue] = useState([]);
 
+    const getTodayDate = () => {
+        const today = new Date();
+        const offset = today.getTimezoneOffset();
+        return new Date(today.getTime() - offset * 60000).toISOString().split("T")[0];
+    };
+    const [queueDate, setQueueDate] = useState(getTodayDate);
+
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [actionLoading, setActionLoading] = useState(false);
@@ -81,14 +88,15 @@ export default function ReceptionistDashboard() {
     );
 
     // Fetch patient queue
-    const fetchQueue = useCallback(async (clinicId, showLoader = false) => {
+    const fetchQueue = useCallback(async (clinicId, date, showLoader = false) => {
         if (!clinicId) return;
 
         if (showLoader) setRefreshing(true);
 
         try {
             const response = await api.get(
-                `/tokens/clinics/${clinicId}/queue`
+                `/tokens/clinics/${clinicId}/queue`,
+                { params: { date } }
             );
 
             setQueue(
@@ -155,18 +163,18 @@ export default function ReceptionistDashboard() {
         if (!selectedClinic) return;
 
         setLoading(true);
-        fetchQueue(selectedClinic.id);
+        fetchQueue(selectedClinic.id, queueDate);
 
         const intervalId = setInterval(() => {
-            fetchQueue(selectedClinic.id);
+            fetchQueue(selectedClinic.id, queueDate);
         }, 5000);
 
         return () => clearInterval(intervalId);
-    }, [selectedClinic, fetchQueue]);
+    }, [selectedClinic, queueDate, fetchQueue]);
 
     // Handle receptionist queue actions
     const performAction = async (action, tokenId = null) => {
-        if (!selectedClinic || actionLoading) return;
+        if (!selectedClinic || actionLoading || queueDate !== getTodayDate()) return;
 
         setActionLoading(true);
         setError("");
@@ -201,7 +209,7 @@ export default function ReceptionistDashboard() {
                 setNotice("Patient arrival confirmed successfully.");
             }
 
-            await fetchQueue(selectedClinic.id);
+            await fetchQueue(selectedClinic.id, queueDate);
         } catch (err) {
             console.error("Queue action error:", err);
 
@@ -561,7 +569,7 @@ export default function ReceptionistDashboard() {
                             className="secondary-button"
                             onClick={() =>
                                 selectedClinic &&
-                                fetchQueue(selectedClinic.id, true)
+                                fetchQueue(selectedClinic.id, queueDate, true)
                             }
                             disabled={refreshing}
                         >
@@ -1024,15 +1032,23 @@ export default function ReceptionistDashboard() {
 
                             <div>
                                 <span className="section-eyebrow">
-                                    TODAY'S APPOINTMENTS
+                                    APPOINTMENTS
                                 </span>
 
                                 <h2>Patient queue</h2>
                             </div>
 
-                            <span className="queue-count">
-                                {queue.length} patients
-                            </span>
+                            <div className="queue-date-controls">
+                                <label htmlFor="queueDate">Appointment date</label>
+                                <input
+                                    id="queueDate"
+                                    type="date"
+                                    min={getTodayDate()}
+                                    value={queueDate}
+                                    onChange={(event) => setQueueDate(event.target.value)}
+                                />
+                                <span className="queue-count">{queue.length} patients</span>
+                            </div>
 
                         </div>
 
@@ -1042,7 +1058,7 @@ export default function ReceptionistDashboard() {
                                     className="spin"
                                     size={22}
                                 />
-                                <p>Loading today's queue...</p>
+                                <p>Loading appointments for {queueDate}...</p>
                             </div>
                         ) : queue.length === 0 ? (
                             <div className="empty-state">
@@ -1051,7 +1067,7 @@ export default function ReceptionistDashboard() {
                                 <h3>No patients in the queue</h3>
 
                                 <p>
-                                    Booked tokens will appear here.
+                                    No bookings found for {queueDate}.
                                 </p>
                             </div>
                         ) : (
@@ -1122,6 +1138,7 @@ export default function ReceptionistDashboard() {
                                                 <td>
 
                                                     {token.status === "WAITING" && (
+                                                        {queueDate === getTodayDate() ? (
                                                         <div className="queue-actions">
 
                                                             {arrivalConfirmed ? (
@@ -1162,7 +1179,8 @@ export default function ReceptionistDashboard() {
                                                         </div>
                                                     )}
 
-                                                    {token.status === "CALLED" && (
+                                                    ) : <span className="muted-action">Future booking — actions available on appointment day</span>}
+                                                    {queueDate === getTodayDate() && token.status === "CALLED" && (
                                                         <button
                                                             className="table-action done-action"
                                                             disabled={actionLoading}
