@@ -42,14 +42,7 @@ export default function ReceptionistDashboard() {
     const [notice, setNotice] = useState("");
 
     // Daily schedule form state
-    const getTodayDate = () => {
-        const today = new Date();
-        const offset = today.getTimezoneOffset();
 
-        return new Date(today.getTime() - offset * 60000)
-            .toISOString()
-            .split("T")[0];
-    };
 
     const [scheduleDate, setScheduleDate] = useState(getTodayDate);
     const [openingTime, setOpeningTime] = useState("09:00");
