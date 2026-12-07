@@ -3,6 +3,7 @@ package com.mannat.demo.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -10,6 +11,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
+import java.time.LocalDate;
+import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,6 +29,19 @@ class TokenIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+
+    // Helper: Generate valid booking JSON
+    private String bookingRequestJson() throws Exception {
+
+        Map<String, Object> request = Map.of(
+                "bookingDate", LocalDate.now().toString(),
+                "travelTimeMinutes", 25
+        );
+
+        return objectMapper.writeValueAsString(request);
+    }
+
 
     // Test 1: Patient successfully books a token
     @Test
@@ -45,15 +62,12 @@ class TokenIntegrationTest {
                         post("/api/v1/tokens/clinics/" + clinicId + "/book")
                                 .header("Authorization", "Bearer " + patientToken)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                        {
-                                            "travelTimeMinutes": 25
-                                        }
-                                        """))
+                                .content(bookingRequestJson()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tokenNumber").value(1))
                 .andExpect(jsonPath("$.status").value("WAITING"));
     }
+
 
     // Test 2: Complete patient queue workflow
     @Test
@@ -75,11 +89,7 @@ class TokenIntegrationTest {
                         post("/api/v1/tokens/clinics/" + clinicId + "/book")
                                 .header("Authorization", "Bearer " + patientToken)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                        {
-                                            "travelTimeMinutes": 25
-                                        }
-                                        """))
+                                .content(bookingRequestJson()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("WAITING"))
                 .andReturn();
@@ -112,6 +122,7 @@ class TokenIntegrationTest {
                 .andExpect(jsonPath("$.status").value("DONE"));
     }
 
+
     // Test 3: Receptionist successfully skips a patient
     @Test
     void shouldSkipPatientTokenSuccessfully() throws Exception {
@@ -132,11 +143,7 @@ class TokenIntegrationTest {
                         post("/api/v1/tokens/clinics/" + clinicId + "/book")
                                 .header("Authorization", "Bearer " + patientToken)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                        {
-                                            "travelTimeMinutes": 25
-                                        }
-                                        """))
+                                .content(bookingRequestJson()))
                 .andExpect(status().isCreated())
                 .andReturn();
 
@@ -152,6 +159,7 @@ class TokenIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SKIPPED"));
     }
+
 
     // Test 4: Same patient cannot book twice on the same day
     @Test
@@ -173,11 +181,7 @@ class TokenIntegrationTest {
                         post("/api/v1/tokens/clinics/" + clinicId + "/book")
                                 .header("Authorization", "Bearer " + patientToken)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                        {
-                                            "travelTimeMinutes": 25
-                                        }
-                                        """))
+                                .content(bookingRequestJson()))
                 .andExpect(status().isCreated());
 
         // Second booking should fail with 409 Conflict
@@ -185,13 +189,10 @@ class TokenIntegrationTest {
                         post("/api/v1/tokens/clinics/" + clinicId + "/book")
                                 .header("Authorization", "Bearer " + patientToken)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                        {
-                                            "travelTimeMinutes": 25
-                                        }
-                                        """))
+                                .content(bookingRequestJson()))
                 .andExpect(status().isConflict());
     }
+
 
     // Helper: Register a user
     private void registerUser(String email, String role)
@@ -212,6 +213,7 @@ class TokenIntegrationTest {
                                 .content(json))
                 .andExpect(status().isCreated());
     }
+
 
     // Helper: Login and get JWT token
     private String loginAndGetToken(String email)
@@ -236,6 +238,7 @@ class TokenIntegrationTest {
 
         return response.get("token").asText();
     }
+
 
     // Helper: Create a clinic for a receptionist
     private Long createClinic(String receptionistToken)
