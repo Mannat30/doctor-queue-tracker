@@ -85,13 +85,7 @@ Confirmation interface displaying the patient's booking and token information.
 
 ![Patient Token Confirmation](./Patient%20token%20confirmed.png)
 
----
 
-### 7. 📋 Patient Management
-
-Receptionist interface for viewing and managing patient records.
-
-![Patient Management](./Patient%20list%20to%20receptionshit.png)
 
 ---
 
