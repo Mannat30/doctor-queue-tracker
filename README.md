@@ -1,63 +1,78 @@
+# 🏥 Doctor Queue Tracker — QueueCare
 
-<div align="center">
+<p align="center">
+  <b>Smarter Healthcare. Less Waiting. More Caring.</b>
+</p>
 
-# 🏥 QueueCare — Doctor Queue Tracker
+<p align="center">
+  A full-stack Doctor Queue Management System designed to simplify clinic operations, patient bookings, and token-based queue management.
+</p>
 
-### Less Waiting. More Caring.
-
-A Full-Stack Clinic Queue Management System that simplifies patient registration, token booking, and queue management through dedicated dashboards for Admins, Receptionists, and Patients.
-
-<br/>
-
-[![Live Demo](https://img.shields.io/badge/Live-Demo-2ea44f?style=for-the-badge)](https://doctor-queue-tracker.onrender.com/login)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/Mannat30/doctor-queue-tracker)
-[![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk)](https://www.java.com/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.4-6DB33F?style=for-the-badge&logo=springboot)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
-
-</div>
+<p align="center">
+  <a href="https://doctor-queue-tracker.onrender.com/login">Live Demo</a> •
+  <a href="https://github.com/Mannat30/doctor-queue-tracker">GitHub Repository</a>
+</p>
 
 ---
 
-## 📌 About The Project
+## 📌 About the Project
 
-**QueueCare – Doctor Queue Tracker** is a web-based application developed to digitize and streamline clinic queue management.
+**Doctor Queue Tracker (QueueCare)** is a full-stack web application that helps clinics manage patient appointments and queues digitally.
 
-Traditional clinic queue systems often involve manual patient registration, inefficient token management, and unnecessary waiting times.
+The system provides dedicated interfaces for patients, receptionists, and clinic administrators, making it easier to manage bookings, generate tokens, monitor queues, and organize clinic operations.
 
-QueueCare provides a centralized platform where clinics can manage patients, generate booking tokens, monitor queues, and organize daily operations.
+The goal is to reduce manual queue management, improve transparency, and provide a smoother experience for both patients and clinic staff.
 
-The application provides role-based dashboards to ensure that each user has access to the functionality relevant to their role.
-
-### 🎯 Project Goals
-
-- Reduce manual queue management.
-- Simplify patient registration and token booking.
-- Improve coordination between receptionists and clinics.
-- Provide patients with better visibility into their bookings.
-- Build a secure and scalable full-stack application.
-
----
-
-## 🌐 Live Application
+## 🌐 Live Demo
 
 | Component | Link |
 |---|---|
-| Frontend | [Open QueueCare](https://doctor-queue-tracker.onrender.com/login) |
-| Backend | [Backend Service](https://doctor-queue-backend-42jn.onrender.com) |
-| GitHub Repository | [View Source Code](https://github.com/Mannat30/doctor-queue-tracker) |
+| Frontend Application | https://doctor-queue-tracker.onrender.com/login |
+| Backend API | https://doctor-queue-backend-42jn.onrender.com |
+| GitHub Repository | https://github.com/Mannat30/doctor-queue-tracker |
 
-> Note: The backend is hosted on Render's free instance. The first request after inactivity may take some time to respond.
+> **Note:** The application is hosted on Render's free instance. The first request after inactivity may take some time because the service can spin down.
 
 ---
 
-## 📸 Application Screenshots
+## ✨ Features
 
-### 1. Authentication — Login Page
+### 👨‍⚕️ Clinic Dashboard
+- Centralized clinic dashboard.
+- Monitor clinic operations.
+- Access relevant management information.
 
-Secure entry point for users to access the QueueCare application.
+### 🧑‍💼 Receptionist Dashboard
+- Manage patient-related operations.
+- Handle patient queue activities.
+- View patient information.
 
-![QueueCare Login](./Loginnnn.png)
+### 🧑 Patient Dashboard
+- Access patient-facing booking information.
+- View token-related details.
+- Track booking status.
+
+### 🎫 Token Booking & Management
+- Patient token booking.
+- Token confirmation.
+- Queue management workflow.
+
+### 🔐 Authentication & Security
+- User authentication.
+- JWT-based authentication.
+- Password encryption using BCrypt.
+- Role-based access through Spring Security.
+- Protected API endpoints.
+
+---
+
+## 🖥️ Application Screenshots
+
+### 1. Login Page
+
+The authentication interface for accessing the QueueCare application.
+
+![Login Page](./Loginnnn.png)
 
 ---
 
@@ -73,7 +88,7 @@ Centralized dashboard for monitoring and managing clinic operations.
 
 Interface for receptionists to manage patient-related operations and queue activities.
 
-![Receptionist Dashboard](./Reciptionshit%20dashboarded.png)
+![Receptionist Dashboard](./Receptionshit%20dashboarded.png)
 
 ---
 
@@ -81,122 +96,90 @@ Interface for receptionists to manage patient-related operations and queue activ
 
 Patient-facing dashboard for accessing booking-related information.
 
-![Patient Dashboard](./Patient%20dasboarded.png)
+![Patient Dashboard](./Patient%20dasboared.png)
 
 ---
 
-### 5. Patient Management
+### 5. Patient Booking Token
 
-Receptionist interface for viewing and managing patient records.
-
-![Patient List](./Patient%20list%20to%20reciptionshit.png)
-
----
-
-### 6. Patient Token Booking
-
-Patient token booking interface.
+Patient interface for booking a queue token.
 
 ![Patient Booking Token](./Patient%20booking%20token.png)
 
 ---
 
-### 7. Token Confirmation
+### 6. Patient Token Confirmation
 
-Confirmation screen after the patient token booking process.
+Displays the confirmation of a patient's booked token.
 
 ![Patient Token Confirmation](./Patient%20token%20confirmed.png)
 
 ---
 
-## ✨ Key Features
+### 7. Patient Management
 
-### 🔐 Authentication & Security
-- User registration and login.
-- JWT-based authentication.
-- Secure password hashing using BCrypt.
-- Stateless authentication with Spring Security.
-- Role-based authorization.
+Receptionist interface for viewing and managing patient records.
 
-### 🏥 Clinic Management
-- Dedicated clinic dashboard.
-- Centralized clinic operations.
-- Organized patient management.
-
-### 👨‍💼 Receptionist Module
-- Patient list management.
-- Patient-related operations.
-- Queue and token management.
-
-### 👤 Patient Module
-- Patient dashboard.
-- Token booking functionality.
-- Booking confirmation.
-- Access to booking information.
-
-### 🎫 Queue & Token Management
-- Token generation for patient bookings.
-- Booking status management.
-- Organized patient queue workflow.
+![Patient Management](./Patient%20list%20to%20receptionshit.png)
 
 ---
 
-## 🛠️ Technology Stack
+## 🛠️ Tech Stack
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React 19, JavaScript |
-| Styling | Tailwind CSS |
-| Backend | Java 17, Spring Boot 3.5.4 |
-| Security | Spring Security, JWT |
-| Password Encryption | BCrypt |
-| ORM | Spring Data JPA, Hibernate |
-| Database | PostgreSQL |
-| Build Tools | Maven, npm |
-| Containerization | Docker, Docker Compose |
-| CI/CD | GitHub Actions |
-| Backend Hosting | Render |
-| Frontend Hosting | Render Static Site |
-| Database Hosting | Neon PostgreSQL |
-| Version Control | Git, GitHub |
+### Backend
+- Java 17
+- Spring Boot 3.5.4
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- JWT Authentication
+- Maven
+
+### Frontend
+- React 19
+- JavaScript
+- Vite
+- Tailwind CSS
+- Axios
+- React Router
+
+### Database
+- PostgreSQL
+- Neon PostgreSQL
+
+### DevOps & Deployment
+- Docker
+- Docker Compose
+- GitHub Actions
+- Render
+- Git & GitHub
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Project Architecture
 
-QueueCare follows a frontend-backend architecture.
+The application follows a full-stack architecture:
 
 ```text
-                 ┌─────────────────────┐
-                 │       Users         │
-                 │ Admin / Receptionist│
-                 │       Patient       │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │    React Frontend   │
-                 │   React + Tailwind  │
-                 └──────────┬──────────┘
-                            │
-                         REST API
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │   Spring Boot API   │
-                 │                     │
-                 │ Controllers         │
-                 │ Services            │
-                 │ Repositories        │
-                 │ Spring Security     │
-                 │ JWT Authentication │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │     PostgreSQL      │
-                 │    Neon Database    │
-                 └─────────────────────┘
+              ┌──────────────────────┐
+              │    React Frontend    │
+              │    (Vite + Tailwind) │
+              └──────────┬───────────┘
+                         │
+                         │ REST API
+                         │
+              ┌──────────▼───────────┐
+              │   Spring Boot API    │
+              │  Spring Security    │
+              │   JWT Authentication │
+              └──────────┬───────────┘
+                         │
+                         │ JPA / Hibernate
+                         │
+              ┌──────────▼───────────┐
+              │  PostgreSQL Database │
+              │    (Neon Cloud)      │
+              └──────────────────────┘
 ```
 
 ---
@@ -214,14 +197,6 @@ doctor-queue-tracker/
 │   └── main/
 │       ├── java/
 │       │   └── com/mannat/demo/
-│       │       ├── config/
-│       │       ├── controller/
-│       │       ├── entity/
-│       │       ├── repository/
-│       │       ├── security/
-│       │       ├── service/
-│       │       └── ...
-│       │
 │       └── resources/
 │           └── application.yaml
 │
@@ -230,31 +205,38 @@ doctor-queue-tracker/
 │   ├── src/
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── Dockerfile
-│   └── nginx.conf
+│   └── Dockerfile
 │
+├── .dockerignore
+├── .gitignore
 ├── Dockerfile
 ├── docker-compose.yml
-├── pom.xml
 ├── mvnw
 ├── mvnw.cmd
-└── README.md
+├── pom.xml
+├── README.md
+│
+├── Clinic dashboarded.png
+├── Loginnnn.png
+├── Patient booking token.png
+├── Patient dasboared.png
+├── Patient list to receptionshit.png
+├── Patient token confirmed.png
+└── Receptionshit dashboarded.png
 ```
 
 ---
 
-## ⚙️ Getting Started
-
-Follow these instructions to run QueueCare locally.
+## ⚙️ Run Locally
 
 ### Prerequisites
 
-Install the following:
+Make sure you have installed:
 
-- Java 17 or later
-- Node.js 20 or later
-- PostgreSQL
+- Java 17
+- Node.js 20+
 - Maven
+- PostgreSQL
 - Git
 
 ### 1. Clone the Repository
@@ -267,32 +249,31 @@ git clone https://github.com/Mannat30/doctor-queue-tracker.git
 cd doctor-queue-tracker
 ```
 
-### 2. Backend Configuration
+### 2. Backend Setup
 
-Configure the following environment variables:
+Configure your database credentials and JWT secret in your environment or application configuration.
 
-```env
-DB_PASSWORD=your_database_password
-JWT_SECRET=your_secure_jwt_secret
+Build the backend:
+
+```bash
+mvn clean install
 ```
 
-Configure your PostgreSQL database connection in `application.yaml` or through Spring Boot environment variables.
-
-Run the backend:
+Run the Spring Boot application:
 
 ```bash
 mvn spring-boot:run
 ```
 
-Backend URL:
+Backend runs locally at:
 
 ```text
 http://localhost:8080
 ```
 
-### 3. Frontend Configuration
+### 3. Frontend Setup
 
-Navigate to the frontend directory:
+Open another terminal:
 
 ```bash
 cd frontend
@@ -304,7 +285,7 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env` file inside the frontend directory:
+Configure the frontend API URL using a `.env` file:
 
 ```env
 VITE_API_URL=http://localhost:8080/api/v1
@@ -316,7 +297,7 @@ Start the development server:
 npm run dev
 ```
 
-Frontend URL:
+Frontend runs locally at:
 
 ```text
 http://localhost:5173
@@ -324,141 +305,113 @@ http://localhost:5173
 
 ---
 
-## 🐳 Run With Docker
+## 🐳 Run Using Docker
 
-QueueCare supports Docker-based deployment for running the application services together.
+Docker and Docker Compose can be used to run the complete application.
 
-Make sure Docker Desktop is running.
+### 1. Configure Environment Variables
 
-Create a root `.env` file:
+Create a `.env` file in the root directory:
 
 ```env
 DB_PASSWORD=your_database_password
 JWT_SECRET=your_secure_jwt_secret
 ```
 
-Build and start the containers:
+Use your own credentials. Do not commit this file to GitHub.
+
+### 2. Build and Start Containers
 
 ```bash
 docker compose up -d --build
 ```
 
-Check container status:
+### 3. Check Running Containers
 
 ```bash
 docker compose ps
 ```
 
-View application logs:
+### 4. View Logs
 
 ```bash
 docker compose logs -f
 ```
 
-Stop the containers:
+### 5. Stop Containers
 
 ```bash
 docker compose down
 ```
 
-### Docker Services
-
-| Service | Local Port |
-|---|---:|
-| Frontend | 3000 |
-| Backend | 8085 |
-| PostgreSQL | 5433 |
-
 ---
 
-## 🔄 CI/CD — GitHub Actions
+## 🔄 CI/CD Pipeline
 
-GitHub Actions automates build verification for the project.
+The project uses **GitHub Actions** for continuous integration.
 
-The CI workflow performs:
+The workflow runs on pushes and pull requests to the `main` branch.
 
-**Backend**
+### Backend Pipeline
 - Sets up Java 17.
 - Configures Maven caching.
-- Builds and tests the Spring Boot application.
+- Builds and verifies the Spring Boot application.
+- Executes backend tests.
 
-**Frontend**
+### Frontend Pipeline
 - Sets up Node.js 20.
 - Installs dependencies using `npm ci`.
-- Runs the production build.
-
-Workflow location:
-
-```text
-.github/workflows/ci.yml
-```
-
-The workflow is triggered on pushes and pull requests targeting the `main` branch.
+- Builds the React application.
 
 ---
 
-## ☁️ Deployment Architecture
+## ☁️ Deployment
 
-The application is deployed using cloud-hosted services.
+The application is deployed using:
 
-| Component | Platform |
+| Service | Platform |
 |---|---|
 | Frontend | Render Static Site |
 | Backend | Render Web Service |
 | Database | Neon PostgreSQL |
 | Source Code | GitHub |
-| CI/CD | GitHub Actions |
 
-The frontend communicates with the Spring Boot backend through REST APIs.
-
-Sensitive configuration is managed through environment variables.
+Environment variables are configured through the deployment platform rather than committed to the repository.
 
 ---
 
 ## 🔒 Security Practices
 
-- JWT-based authentication.
-- BCrypt password hashing.
-- Spring Security authorization.
-- Stateless session management.
-- CORS configuration.
-- Environment-based secret management.
-
-**Important:** Never commit `.env` files containing actual credentials, database passwords, or JWT secrets.
+- Passwords are encrypted using BCrypt.
+- JWT is used for stateless authentication.
+- Protected endpoints are secured using Spring Security.
+- CORS is configured for permitted frontend origins.
+- Database credentials and JWT secrets are stored as environment variables.
+- Sensitive configuration files are excluded from version control.
 
 ---
 
-## 🚀 Future Enhancements
+## 🚀 Future Improvements
 
 - Real-time queue updates.
 - SMS and email notifications.
-- Appointment scheduling.
-- Estimated waiting time calculation.
-- Advanced clinic analytics.
-- Improved patient queue tracking.
+- Advanced appointment scheduling.
+- Queue analytics and reporting.
+- Improved patient experience and accessibility.
 
 ---
 
 ## 👩‍💻 Author
 
-<div align="center">
+**Mannat Sharma**
 
-### Mannat Sharma
+Computer Science & Engineering Student
 
-Computer Science & Engineering
-
-[![GitHub](https://img.shields.io/badge/GitHub-Mannat30-181717?style=for-the-badge&logo=github)](https://github.com/Mannat30)
-
-[GitHub Profile](https://github.com/Mannat30) · [Project Repository](https://github.com/Mannat30/doctor-queue-tracker)
-
-</div>
+- GitHub: [@Mannat30](https://github.com/Mannat30)
+- Project: [Doctor Queue Tracker](https://github.com/Mannat30/doctor-queue-tracker)
 
 ---
 
-<div align="center">
-
-### ⭐ If you like this project, consider giving it a star!
-
-**Built with ❤️ to make healthcare queue management simpler.**
-
-</div>
+<p align="center">
+  <b>Built with ❤️ to make healthcare queue management smarter and simpler.</b>
+</p>
