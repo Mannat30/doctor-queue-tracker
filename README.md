@@ -1,4 +1,4 @@
-# 🏥 QueueCare — Smart Doctor Queue & Clinic Management System
+# 🏥QueueCare — Smart Doctor Queue & Clinic Management System
 
 <p align="center">
   <strong>Healthcare, without the waiting room chaos.</strong>
